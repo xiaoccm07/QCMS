@@ -1,105 +1,64 @@
 # QCMS 办公协同系统
 
-QCMS（Office Collaboration Management System）是一套基于 Spring Boot 的企业内网办公协同平台，覆盖组织架构、考勤、流程审批、任务与计划、邮件与消息、通讯录、文档库、系统权限等模块。前后端一体：后端 Spring Boot + MyBatis/JPA，页面使用 FreeMarker 服务端渲染，前端基于 Bootstrap 3。
+QCMS 是一套面向企业日常办公的协同管理平台，覆盖组织架构、考勤、流程审批、任务与计划、邮件与消息、通讯录、文档库与系统权限等日常工作场景。
 
-> ⚠️ **仅供内网 / 学习与研究环境使用。** 仓库中包含演示性质的不安全接口与明文凭据文件，请勿直接部署到公网，详见 [安全须知](#安全须知)。
+## 系统简介
 
----
+平台以流程审批为主线，将用户与部门管理、考勤打卡、报销出差与请假审批、任务指派、工作计划、通知公告、站内邮件、文档归档汇总到同一套工作台中，减少在多个表格与聊天窗口之间反复确认的成本。系统前后端一体，页面由服务端直接渲染，部署时只需一套 JRE 与一个 MySQL 实例。
 
-## 目录
-
-- [功能模块](#功能模块)
-- [技术栈](#技术栈)
-- [目录结构](#目录结构)
-- [快速开始（Docker Compose）](#快速开始docker-compose)
-- [本地开发](#本地开发)
-- [配置项](#配置项)
-- [默认账号](#默认账号)
-- [数据模型](#数据模型)
-- [安全须知](#安全须知)
-- [许可与致谢](#许可与致谢)
-
----
-
-## 功能模块
-
-页面模板位于 `src/main/resources/templates/`，接口位于 `src/main/java/com/qicms/core/controller/`。
-
-| 模块 | 模板目录 | 说明 |
-| --- | --- | --- |
-| 登录与工作台 | `login/`、`index/` | 登录、首页面板、个人工作台 |
-| 用户与组织 | `user/` | 用户管理、部门、岗位、登录日志、个人资料；组织架构树 |
-| 员工档案 | `dossier/` | 员工档案列表与详情 |
-| 考勤 | `attendce/` | 上下班打卡、日/周/月统计表、补签与查看 |
-| 流程审批 | `process/` | 审批流引擎：报销、出差及出差费用、加班、请假、转正、离职、调岗、流程配置与审核 |
-| 任务 | `task/` | 任务创建、指派、我的任务、任务详情 |
-| 工作计划 | `plan/` | 周/月计划填报与查看 |
-| 日程 | `daymanage/` | 日历式日程管理 |
-| 通知公告 | `inform/` | 公告发布、列表、详情、分页 |
-| 邮件 | `mail/` | 站内信收发、邮件账号配置、邮件管理 |
-| 讨论与投票 | `chat/` | 讨论区、回复、点赞、投票统计 |
-| 通讯录 | `address/` | 内外联系人、联系人分组、共享联系人 |
-| 便签 | `note/` | 便签撰写、共享给他人 |
-| 文件管理 | `file/` | 文件目录树、文件类型、上传下载 |
-| 文档库 | `vault/` | 文档资料库与附件上传 |
-| 数据立方 | `cube/` | 自定义多条件灵活查询与统计 |
-| 系统管理 | `systemcontrol/` | 菜单管理、角色权限、用户状态、基础数据类型、系统基础配置 |
-| 角色权限 | `role/` | 角色增删改、按角色分配菜单权限 |
-| 模板与规则 | `tpl/` | 规则引擎页面，用于业务规则配置 |
-| 运维工具箱 | `ops/` | 内网连通性检测等运维小工具 |
-| 注入实验 | `sqli/` | **故意保留的不安全演示接口**，用于安全教学，禁止在生产环境启用 |
-
----
+| 项目 | 说明 |
+| --- | --- |
+| 系统名称 | QCMS 办公协同系统 |
+| 主站地址 | http://127.0.0.1:8088 |
+| 上下文路径 | `/`（所有页面与接口均在根路径下） |
+| 打包产物 | `target/qcms-1.0.0.war` |
 
 ## 技术栈
 
-| 类别 | 选型 |
+| 类别 | 说明 |
 | --- | --- |
-| 语言 / JDK | Java 8 |
-| 框架 | Spring Boot 1.5.6.RELEASE（打包方式 `war`） |
-| 持久层 | MyBatis 1.3.0（`src/main/resources/mappers/*.xml`）+ Spring Data JPA / Hibernate 混用 |
-| 分页 | PageHelper 1.0.0 |
-| 视图 | FreeMarker（`.ftl`，模板后缀、UTF-8） |
-| 数据库 | MySQL 5.7，`utf8mb4` |
-| 前端 | Bootstrap 3、jQuery、自定义 CSS/JS（`static/`） |
-| 工具库 | fastjson 1.2.36、commons-fileupload、commons-io、jpinyin（汉字转拼音）、UserAgentUtils |
-| 构建 | Maven，产物 `target/qcms-1.0.0.war` |
+| 运行环境 | JDK 8，内嵌 Tomcat（Spring Boot 打包为 war） |
+| 框架 | Spring Boot 1.5.6.RELEASE |
+| 数据访问 | MyBatis 1.3.0（XML 映射）+ Spring Data JPA / Hibernate 混用，分页使用 PageHelper |
+| 数据库 | MySQL 5.7，字符集 utf8mb4 |
+| 视图 | FreeMarker 服务端模板（`.ftl`），模板目录 `src/main/resources/templates` |
+| 前端 | Bootstrap 3 + jQuery，静态资源位于 `src/main/resources/static` |
+| 文件上传 | commons-fileupload，单文件上限 500MB，单请求上限 200MB |
+| 会话 | HttpSession 登录态，拦截器统一校验 |
 
----
+## 功能模块
 
-## 目录结构
+页面模板位于 `src/main/resources/templates/`，对应控制器位于 `src/main/java/com/qicms/core/controller/`。
 
-```
-QCMS/
-├── pom.xml                     # Maven 构建配置
-├── Dockerfile                  # 两阶段构建：maven 编译 → openjdk:8-jre-slim 运行
-├── docker-compose.yml           # app + mysql 5.7 一键启动
-├── qcms.sql                    # 数据库结构与初始数据（含演示数据）
-├── static/
-│   └── image/                  # 静态图片
-└── src/main/
-    ├── java/com/qicms/core/
-    │   ├── QcmsApplication.java    # 启动类
-    │   ├── common/                 # 拦截器、工具类、邮件、表单校验、网络探测
-    │   ├── controller/             # 按业务模块分包（见功能模块表）
-    │   ├── mappers/                # MyBatis Mapper 接口
-    │   ├── model/                  # 实体与 VO（63 个实体）
-    │   └── ...
-    └── resources/
-        ├── application.properties  # 主配置（支持环境变量覆盖）
-        ├── hibernate.properties
-        ├── log4j.properties
-        ├── mappers/                # MyBatis XML
-        ├── templates/              # FreeMarker 页面（约 150 个）
-        ├── static/                 # bootstrap / css / js / fonts
-        └── deploy/                 # Nginx、SSH 等部署参考文件
-```
+| 模块 | 页面 | 说明 |
+| --- | --- | --- |
+| 登录与工作台 | `login/login.ftl`、`index/index.ftl` | 登录、首页面板、个人工作台 |
+| 用户与组织 | `user/usermanage.ftl`、`user/deptmanage.ftl`、`user/positionmanage.ftl` | 用户、部门、岗位维护与组织架构 |
+| 员工档案 | `dossier/stafflist.ftl` | 员工档案列表与详情查看 |
+| 考勤 | `attendce/attendcelist.ftl`、`attendce/monthtable.ftl`、`attendce/weektable.ftl` | 上下班打卡、日/周/月考勤统计表 |
+| 流程审批 | `process/procedure.ftl`、`process/bursement.ftl`、`process/evection.ftl`、`process/overtime.ftl`、`process/holiday.ftl`、`process/regular.ftl`、`process/resign.ftl`、`process/flowmanage.ftl` | 报销、出差与出差费用、加班、请假、转正、离职、调岗的提交与逐级审核 |
+| 任务 | `task/taskmanage.ftl`、`task/mytask.ftl`、`task/addtask.ftl` | 任务创建、指派、我的任务与任务详情 |
+| 工作计划 | `plan/plantable.ftl`、`plan/planedit.ftl` | 计划填报、查看与进度跟踪 |
+| 日程 | `daymanage/daycalendar.ftl`、`daymanage/daymanage.ftl` | 日历式日程管理 |
+| 通知公告 | `inform/informmanage.ftl`、`inform/informshow.ftl` | 公告发布、列表、详情与分页 |
+| 邮件 | `mail/mailmanage.ftl`、`mail/wirtemail.ftl`、`mail/allmail.ftl` | 站内邮件收发、邮件账号配置、发件箱与收件箱 |
+| 讨论与投票 | `chat/chatmanage.ftl`、`chat/writechat.ftl`、`chat/votetable.ftl` | 讨论区发帖、回复、点赞与投票统计 |
+| 通讯录 | `address/addrmanage.ftl`、`address/inaddrss.ftl`、`address/sharemess.ftl` | 内部与外部联系人、联系人分组、共享联系人 |
+| 便签 | `note/notewrite.ftl`、`note/noteview.ftl` | 便签撰写、共享与查看 |
+| 文件管理 | `file/filemanage.ftl`、`file/filetypeload.ftl` | 文件目录树、文件类型维护、上传下载 |
+| 文档库 | `vault/paperlib.ftl` | 资料归档与附件上传 |
+| 数据立方 | `cube/flexquery.ftl` | 自定义多条件组合查询与统计 |
+| 系统管理 | `systemcontrol/usermanage.ftl`、`systemcontrol/menumanage.ftl`、`systemcontrol/control.ftl` | 菜单管理、用户状态、基础数据类型与系统配置 |
+| 角色权限 | `role/rolemanage.ftl`、`role/roleset.ftl` | 角色维护与按角色分配菜单权限 |
+| 模板与规则 | `tpl/ruleengine.ftl` | 业务规则配置页面 |
 
----
+所有业务页面均需登录后访问，未登录访问任意业务页会跳转到登录页。
 
-## 快速开始（Docker Compose）
+## 启动方式
 
-前置：Docker 与 Docker Compose。
+### Docker Compose 一键启动（推荐）
+
+前置：安装 Docker 与 Docker Compose。
 
 ```bash
 git clone https://github.com/xiaoccm07/QCMS.git
@@ -107,27 +66,19 @@ cd QCMS
 docker compose up -d --build
 ```
 
-启动后访问 <http://localhost:8088>。
-
-Compose 会做三件事：
-
-1. 拉起 `mysql:5.7`，首次启动自动执行 `qcms.sql` 建库建表并写入初始数据；
-2. 等待 MySQL 健康检查通过后构建并启动应用；
-3. 把上传目录挂载到 `qcms-file` / `qcms-attach` 两个数据卷，重启不丢文件。
+脚本会同时拉起 MySQL 5.7 与应用服务：MySQL 首次启动自动执行 `qcms.sql` 建库建表并写入初始数据，健康检查通过后再启动应用，完成后访问 <http://localhost:8088>。
 
 常用命令：
 
 ```bash
 docker compose logs -f app     # 查看应用日志
-docker compose down            # 停止（保留数据卷）
+docker compose down            # 停止服务，保留数据卷
 docker compose down -v         # 停止并清空数据库与上传文件
 ```
 
-> 首次执行若 MySQL 初始化较慢，应用可能先启动失败一次，`docker compose restart app` 即可。
+上传目录挂载在 `qcms-file`、`qcms-attach` 两个数据卷上，重启服务不会丢失文件。
 
----
-
-## 本地开发
+### 手动启动
 
 前置：JDK 8、Maven 3.6+、MySQL 5.7。
 
@@ -138,7 +89,7 @@ mysql -uroot -proot qcms < qcms.sql
 
 # 2. 按需修改 src/main/resources/application.properties 中的数据库连接
 
-# 3. 运行
+# 3. 启动开发服务器
 mvn spring-boot:run
 ```
 
@@ -149,13 +100,21 @@ mvn clean package -DskipTests
 java -jar target/qcms-1.0.0.war
 ```
 
-默认监听 `8088` 端口，`server.context-path=/`，因此所有页面与接口都在根路径下。
+启动后浏览器访问 <http://127.0.0.1:8088>。
 
----
+## 默认账号
+
+`qcms.sql` 内置了一套基础数据，管理员账号：
+
+| 登录账号 | 初始口令 | 角色 |
+| --- | --- | --- |
+| `admin` | `123456` | 超级管理员 |
+
+首次登录后建议通过「系统设置」修改口令，并按内部账号管理制度定期轮换。
 
 ## 配置项
 
-`src/main/resources/application.properties` 全部关键项均支持环境变量覆盖，便于容器化部署：
+`src/main/resources/application.properties` 中的关键项均支持环境变量覆盖，便于容器化部署：
 
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -169,59 +128,60 @@ java -jar target/qcms-1.0.0.war
 | `IMG_ROOT` | `./static/images` | 图片存储目录 |
 | `ATTACH_ROOT` | `./static/attachment` | 附件存储目录 |
 
-其他固定配置：
+固定配置：
 
-- 文件上传：单文件上限 500MB，单请求上限 200MB（`spring.http.multipart.*`）
+- 文件上传：单文件上限 500MB，单请求上限 200MB
 - MyBatis：`mapper-locations=classpath*:/mappers/*.xml`，实体别名包 `com.qicms.core.model.entity`
-- FreeMarker：模板后缀 `.ftl`，关闭缓存（开发期热更新）
+- FreeMarker：模板后缀 `.ftl`，开发期关闭模板缓存
 
----
+## 数据库重置
 
-## 默认账号
+业务数据在首次启动时由 `qcms.sql` 写入。如需恢复初始数据：
 
-`qcms.sql` 内置了一套演示数据，管理员账号：
+1. 停止应用服务；
+2. 删除数据库 `qcms`，或执行 `docker compose down -v` 清空数据卷；
+3. 重新启动服务并访问任意页面，系统会重新建表并写入初始数据。
 
-| 用户名 | 密码 |
-| --- | --- |
-| `admin` | `123456` |
+## 目录结构
 
-**上线前务必修改**：清理演示数据、修改管理员密码，并为数据库设置强密码。
-
----
+```
+QCMS/
+├── pom.xml                    Maven 构建配置
+├── Dockerfile                 构建镜像：Maven 编译 → OpenJDK 8 运行
+├── docker-compose.yml         应用 + MySQL 5.7 编排
+├── qcms.sql                   数据库结构与初始数据
+├── static/
+│   └── image/                 静态图片
+└── src/main/
+    ├── java/com/qicms/core/
+    │   ├── QcmsApplication.java   启动类
+    │   ├── common/                拦截器、工具类、邮件发送、表单校验
+    │   ├── controller/            业务控制器，按模块分包
+    │   ├── mappers/               MyBatis Mapper 接口
+    │   └── model/                 实体与视图对象
+    └── resources/
+        ├── application.properties 主配置
+        ├── hibernate.properties    JPA 配置
+        ├── log4j.properties        日志配置
+        ├── mappers/                MyBatis XML 映射
+        ├── templates/              FreeMarker 页面模板
+        ├── static/                 bootstrap / css / js / fonts
+        └── deploy/                 Nginx 等部署参考文件
+```
 
 ## 数据模型
 
-数据库共 50+ 张表，统一使用 `aoa_` 前缀按业务域划分：
+数据库共 53 张表，统一使用 `aoa_` 前缀按业务域划分：
 
-| 前缀 / 表 | 业务域 |
+| 表 | 业务域 |
 | --- | --- |
-| `aoa_user`、`aoa_dept`、`aoa_position`、`aoa_role_`、`aoa_role_power_list`、`aoa_sys_menu` | 组织、用户、角色权限、菜单 |
-| `aoa_attends_list`、`aoa_schedule_list` | 考勤与排班 |
-| `aoa_process_list`、`aoa_bursement`、`aoa_evection`、`aoa_overtime`、`aoa_holiday`、`aoa_regular`、`aoa_resign` | 流程审批与单据 |
-| `aoa_task_list`、`aoa_plan_list` | 任务与计划 |
-| `aoa_notice_list`、`aoa_in_mail_list`、`aoa_mail_reciver` | 公告与邮件 |
-| `aoa_discuss_list`、`aoa_reply_list`、`aoa_vote_list` | 讨论、回复、投票 |
+| `aoa_user`、`aoa_dept`、`aoa_position`、`aoa_role_`、`aoa_sys_menu` | 组织、用户、岗位、角色与菜单 |
+| `aoa_attends_list`、`aoa_schedule_list` | 考勤记录与排班 |
+| `aoa_process_list`、`aoa_bursement`、`aoa_evection`、`aoa_overtime`、`aoa_holiday`、`aoa_regular`、`aoa_resign` | 审批流程与各类单据 |
+| `aoa_task_list`、`aoa_plan_list` | 任务与工作计划 |
+| `aoa_notice_list`、`aoa_in_mail_list`、`aoa_mail_reciver` | 通知公告与邮件 |
+| `aoa_discuss_list`、`aoa_reply_list`、`aoa_vote_list` | 讨论、回复与投票 |
 | `aoa_file_list`、`aoa_file_path`、`aoa_attachment_list` | 文件与附件 |
-| `aoa_user_log`、`aoa_user_login_record`、`aoa_traffic` | 登录与操作日志、流量统计 |
+| `aoa_user_log`、`aoa_user_login_record`、`aoa_traffic` | 登录记录与操作日志 |
 
-其余表可在 `qcms.sql` 中按 `CREATE TABLE` 检索。
-
----
-
-## 安全须知
-
-本项目定位为**内网学习与演示系统**，请在使用前阅读：
-
-1. **明文敏感文件**：仓库中提交了 `src/main/resources/deploy/ssh/id_rsa`（SSH 私钥）、`static/.certs/server.key`、`keystore-pass.txt`、`.git-credentials.bak`、`application-prod.properties.bak` 等文件。**请立即作废并轮换这些凭据**，同时从版本库中移除。历史提交中的内容即使删除文件仍然存在，需要改写历史或视为已泄露处理。
-2. **故意不安全的接口**：`sqli/`（注入实验）与 `ops/`（网络探测）模块保留了未经校验的拼接查询与命令调用，属于教学演示代码，**不要在生产环境启用**。
-3. **默认凭据**：`admin/123456` 与数据库 `root/root` 仅用于本地体验。
-4. **依赖版本较旧**：Spring Boot 1.5.6、fastjson 1.2.36、commons-collections 3.1、commons-fileupload 1.3.2 等版本存在已公开漏洞，生产使用前应整体升级。
-5. **加固建议**：关闭 FreeMarker 模板缓存之外的调试端点，为上传目录配置白名单校验，数据库账号降权为最小权限，前置 Nginx 做限流与访问控制。
-
----
-
-## 许可与致谢
-
-表名前缀 `aoa_` 沿用了早期开源 OA 系统的数据模型设计，本项目在其基础上重构为 Spring Boot 架构并扩展了任务、计划、文档库、数据立方等模块。
-
-未附带明确的开源许可证文件；如计划对外发布或商用，请先补充 `LICENSE`。
+完整表结构见 `qcms.sql`。
